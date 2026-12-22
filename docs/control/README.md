@@ -16,6 +16,7 @@
 
 | 文件 | 用途 |
 |---|---|
+| `PROJECT_STATUS.md` | **压缩版项目进度摘要**；新会话先读这个文件 |
 | `REQUIREMENTS_MATRIX.md` | 任务书要求、P1–P8、M1–M6、交付物的逐项追踪 |
 | `DECISIONS.md` | 已确认的技术与流程决策、备选方案、理由和验证 |
 | `SELECTION.md` | M2 独立方案对比与人工选型记录 |
@@ -25,12 +26,12 @@
 | `MODEL_ERRORS.md` | M4 真实错误案例与修正记录 |
 | `PROMPTS/` | 脱敏 prompt 和关键对话摘要 |
 
-## 当前阶段（2026-12-22）
+## 当前阶段（2026-12-23）
 
 - 环境与工具链：已完成；
 - 本地 Git 仓库：已初始化并完成初始提交；
 - M2 独立方案：千问与 Kimi 已分别提交，已选定交互式 Schnorr；
-- 设计冻结：见 `SELECTION.md` 的最终工作基线；详细设计文档仍待形成；
+- 设计文档：已生成 `docs/DESIGN.md`、`docs/ATTACK_MATRIX.md`、`docs/TEST_PLAN.md`；编码任务卡 T-002–T-006 已写入 `TASK_CARDS.md`；
 - 实现、测试、CI、报告、视频：未开始。
 
 ## 会话分工
