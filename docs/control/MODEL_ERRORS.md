@@ -1,0 +1,28 @@
+# 模型错误与纠正记录（M4）
+
+本文件对应任务书 M4，需整理 **≥5 个真实模型输出错误实例**，类型包括：幻觉、API 误用、安全缺陷、过时用法等。每条都要写清“错误是什么、如何发现、如何修正、证据在哪里”。
+
+> 规则：只记录真实发生的错误，不编造。环境阶段的候选案例是否计入 M4 由你在报告阶段确认；建议在编码/协议阶段再补充至少 3 个技术类案例。
+
+## 已记录的候选案例
+
+| ID | 时间 | 模型 | 任务/场景 | 错误输出或行为 | 错误类型 | 如何发现 | 修正方法 | 证据 |
+|---|---|---|---|---|---|---|---|---|
+| E-001 | 2026-12-19 | DeepSeek Harness | Docker Desktop 代理配置 | 建议在 Docker Desktop 的 Manual proxy 中使用 `http://host.docker.internal:10830`；本环境中 Docker 引擎无法解析该主机名，报 `lookup host.docker.internal: no such host` | 环境/API 用法错误 | `docker run --rm hello-world` 的报错信息 | 改用 Windows WLAN IP 加 v2rayN 混合端口，并确认 Allow LAN | 对话记录；最终 `Hello from Docker!` 截图 |
+| E-002 | 2026-12-19 | DeepSeek Harness | Windows PowerShell 代理测试命令 | 给出 Linux 风格 `curl -x` 测试命令，但 Windows PowerShell 的 `curl` 是 `Invoke-WebRequest` 别名，`-x` 被解释为参数错误 | API/用法错误 | PowerShell 报 `Invoke-WebRequest: 找不到与参数名称“x”匹配的参数` | 改在 WSL 中执行 Linux curl，或 PowerShell 中使用 `curl.exe` | 对话截图 |
+
+## 编码/协议阶段待补充（至少 3 条）
+
+| ID | 时间 | 模型 | 任务/场景 | 错误输出或行为 | 错误类型 | 如何发现 | 修正方法 | 证据 |
+|---|---|---|---|---|---|---|---|---|
+| E-003 | 待补充 | | | | | | | |
+| E-004 | 待补充 | | | | | | | |
+| E-005 | 待补充 | | | | | | | |
+
+## 常见检查点
+
+- 攻击公式、参数或会话绑定是否正确；
+- 是否把“实现漏洞”说成“协议安全”；
+- 是否使用过时 API、错误的 Docker/Compose/CI 配置；
+- 是否遗漏权限、随机数、重放、并发、输入校验等安全要求；
+- 是否在报告中给出没有实验数据支撑的结论。
