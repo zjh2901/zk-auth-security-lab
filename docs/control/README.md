@@ -32,9 +32,9 @@
 - 本地 Git 仓库：已初始化并完成初始提交；
 - M2 独立方案：千问与 Kimi 已分别提交，已选定交互式 Schnorr；
 - 设计文档：已生成并提交 `docs/DESIGN.md`、`docs/ATTACK_MATRIX.md`、`docs/TEST_PLAN.md`；编码任务卡 T-002–T-006 已写入 `TASK_CARDS.md`；
-- 实现：T-002 已合并 main（`c719148`）；T-003 已完成编码（分支 `feat/t003-vulnerability-lab`，commit `e4affb3`，62 个测试通过，覆盖率 93%）；人工复跑通过，待合并；
-- 证据：`evidence/attacks/` 已有三类实验 raw/summary 数据；
-- 测试、CI、Web、Docker、报告、视频：CI/Web/Docker/报告尚未开始。
+- 实现：T-002 已合并 main（`c719148`）；T-003 已合并 main（`d04a8f8`）；T-004 编码完成（分支 `feat/t004-product-demo`，commit `dbceb72`，73 passed/1 skipped）；Docker 环境验证待完成；
+- 证据：`evidence/attacks/` 有三类实验数据；`evidence/t004_web_console*.png` 有 Web 截图；
+- 测试、CI、报告、视频：CI、报告、视频尚未开始。
 
 ## 会话分工
 

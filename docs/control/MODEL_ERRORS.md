@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|---|---|---|
 | E-003 | 2026-12-23 | Claude Code（Harness）+ DeepSeek v4 Pro | T-002 群参数实现 | 模型初次凭记忆硬编码 RFC 5114 群参数，q 非素数、q 不整除 p−1、g^q≠1，不能构成合法素数阶群 | 参数记忆/幻觉错误 | 编码会话的参数校验与测试发现后，改为对照 RFC 5114 §2.3 原文并用脚本核验 | 从 RFC 5114 §2.3 重新获取 p/q/g；核验 q 素数、q | p−1、g^q≡1、g 非单位元；写入 `params.py` 并保留测试 | commit 33f1db3；`params.py`、`test_params.py`；编码会话报告 |
 | E-004 | 2026-12-23 | Claude Code（Harness）+ DeepSeek v4 Pro | T-003 重放脆弱模式 | 初版重放实验配置未一次性齐备“固定挑战 + 放行重复承诺 + 缺少一次性消费”三个条件，按任务验收标准不自洽 | 安全定义/实验设计不完整 | 自检对照 `ATTACK_MATRIX.md` 与 T-003 验收标准发现并补齐 | 补齐三个条件后重新生成实验数据并复跑测试 | commit e4affb3；T-003 报告；`evidence/attacks/replay/` |
-| E-005 | 待补充 | | | | | | | |
+| E-005 | 2026-12-23 | Claude Code（Harness）+ DeepSeek v4 Pro | T-004 Docker/环境配置 | 生成的 `.env.example` 将 `ZK_AUTH_DB_PATH` 设为本地开发路径 `data/zk_auth.db`，而 compose 会用它覆盖容器内的 `/data/zk_auth.db`；按 README 复制 `.env` 后数据库不再落在数据卷，且非 root 容器可能无写权限；静态 Docker 测试未覆盖该组合 | 部署配置/测试覆盖缺陷 | 控制会话在核对 `.env` 与 compose 的变量传递时发现；无 `.env` 时首次启动掩盖了问题 | 待 T-004 修订：让 compose 固定容器内 `/data/zk_auth.db`（或分离变量），补充带 `.env` 的 compose 配置/启动测试并更新文档 | commit dbceb72；`.env.example`、`compose.yaml`、`README.md`、`docs/INSTALL.md` |
 
 ## 常见检查点
 

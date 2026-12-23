@@ -18,6 +18,7 @@
 | D-012 | 2026-12-19 | 默认运行修复模式；脆弱模式仅通过显式配置开启，仅用于攻击实验 | 默认开启脆弱模式或让攻击脚本硬编码成功 | 保证产品默认安全，同时让修复前后实验可复现 | 已定；实现时需加入配置检查和测试 |
 | D-013 | 2026-12-22 | 完成 M2：千问与 Kimi 独立方案都推荐 Schnorr；选定交互式 Schnorr，保留 Python 3.10 + RFC 5114 2048/256 标准素数阶群，否定/暂缓 zk-SNARK、Go+Ristretto255、secp256k1/Ed25519 作为当前实现路线 | zk-SNARK；Go；曲线实现 | 两份独立方案均支持 Schnorr；当前 Python/WSL 环境就绪；五天工期下风险最低 | 已完成；见 `SELECTION.md` S-001/S-002/S-003 |
 | D-014 | 2026-12-23 | 接受 T-002 的实现口径：`/api/auth/verify` 请求显式包含 `terminal_id`、`session_id`、`s`；服务端仍以会话中保存的终端绑定为准 | 让 verify 只接收 `session_id, s`，由服务端从会话取 terminal_id | 与已有 `TERMINAL_MISMATCH` 错误码和“错误终端”验收用例一致；是不改变协议数学的显式绑定校验 | 已接受；DESIGN.md §6/§8 已同步；T-002 测试覆盖 |
+| D-015 | 2026-12-23 | 环境代理已从旧 v2rayN（10830）切换为 FlClash（当前端口 7890，Allow LAN 已开启）；Docker Desktop 手动代理已改到当前 WLAN IP:7890 | 继续用旧 v2rayN 配置；或直接跳过 Docker 验证 | 需要让 Docker 能拉取基础镜像；T-004 验收必须实测一键部署，不能用静态校验替代 | 已解决：带 `.env`、端口=学号后四位 1764 的 `docker compose up --build -d` 和健康检查通过；Web 页面可访问 |
 
 ## 待决事项
 

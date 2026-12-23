@@ -83,9 +83,9 @@
 - 已知限制：Storage 的唯一约束不跨模式迁移，同一 SQLite 库切换脆弱/修复模式需使用独立库；实验已使用独立临时库，T-004 如需可加显式校验。
 - 证据：`evidence/attacks/` 下三类实验的 raw/summary CSV/JSON，均记录 commit e4affb3；编码会话报告。
 
-## T-004：Web 控制台、Docker 与部署文档（待开始）
+## T-004：Web 控制台、Docker 与部署文档（已实现，待提交合并）
 
-- 日期：待开始（依赖 T-002/T-003）
+- 日期：2026-12-23（依赖 T-002/T-003）
 - 目标：实现简单 Web 管理界面/报告导出，Dockerfile 和 Compose 一键部署，补 README/安装/API 文档。
 - 输入/必读：`docs/DESIGN.md`、`docs/control/REQUIREMENTS_MATRIX.md`、T-002/T-003 产物。
 - 允许修改：`web/` 或静态资源、Dockerfile、Compose、README/部署文档、必要 API；不得修改 `docs/control/`。
@@ -102,7 +102,13 @@
 - 需要运行的测试：本地启动、健康检查、一次注册/认证、干净克隆部署演练。
 - 需要返回的证据：启动耗时、页面截图、Docker 日志、README、commit。
 - 时间限制：约 0.5–1 天。
-- 状态：待开始。
+- 状态：编码完成；Docker 最终端口 1764 与页面已人工验证；待最终提交和合并
+- 结果与 commit：分支 `feat/t004-product-demo`，实现提交 `dbceb72b6909d3ed3176e476b48d460d36ffb2ae`；后续 `.env`/数据卷修复和 Docker 测试仍在工作树中待提交；最新测试 77 passed（含 6 个 Docker 测试和 smoke test）；新增 Web 控制台、`/api/report`、T-003 快照、Dockerfile/Compose、README/INSTALL/USER_GUIDE/API 文档；修复了 import 时默认创建 DB 的副作用。
+- 人工复验：Docker 容器在最终端口 1764 健康启动，浏览器 `http://localhost:1764/` 正常；pytest 与 CLI 最终复验结果待补。
+- Docker 环境：FlClash 已开启 Allow LAN（当前端口 7890），Docker Desktop 手动代理已改到当前 WLAN IP:7890；2026-12-23 最终端口 1764 的 `docker compose up --build -d` 和健康检查通过。
+- `.env`/数据卷修复：compose 已固定容器内 `ZK_AUTH_DB_PATH=/data/zk_auth.db`；复制 `.env` 后仍应使用数据卷；该修复和补充测试待提交。
+- 证据：`evidence/t004_web_console.png`、`evidence/t004_web_console_with_data.png`；部署截图/耗时待补。
+- 未解决问题：空态截图在加载完成后是否显示“待测”仍需确认；Web 页面尚未包含性能/测试摘要，留待 T-006；Storage 跨模式约束限制仍留给后续。
 
 ## T-005：完整测试、CI、标签与变更记录（待开始）
 
