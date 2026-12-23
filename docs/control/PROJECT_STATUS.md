@@ -66,6 +66,7 @@
   - 微基准与原始/汇总数据位于 `evidence/bench/`；Web 性能摘要已实现；
   - 分支与 main 的 CI 均通过，CI 截图归档为 `evidence/t006_ci_final.png`。
 - M4 已有 E-001–E-005 共 5 条真实模型错误记录。
+- M6 实现提示词归档已补齐：`docs/control/PROMPTS/2026-12-23_claude_code_deepseek_t002.md` 至 `t006.md`，包含主要提示词、输出摘要、人工决策和验收结果。
 
 ## 4. 设计/实现范围状态
 
