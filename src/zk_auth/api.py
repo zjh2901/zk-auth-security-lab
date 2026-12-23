@@ -17,7 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import config, errors, params, schemas, storage
+from . import config, errors, params, schemas, storage, vuln
 
 TITLE = "zk-auth (Schnorr identity authentication, RFC 5114 2048/256)"
 
@@ -29,13 +29,30 @@ def _parse_hex(value: str, field: str) -> int:
         raise errors.invalid_request(f"{field} must be a valid hex string") from exc
 
 
+def _pick_challenge(app: FastAPI) -> int:
+    """按实验开关选择挑战源；默认（修复模式）使用 CSPRNG。"""
+    settings: config.Settings = app.state.settings
+    if settings.vuln_replay:
+        return vuln.fixed_challenge()
+    if settings.vuln_predictable:
+        return app.state.predictable_challenge.next()
+    return params.random_challenge()
+
+
 def create_app(settings: config.Settings | None = None) -> FastAPI:
     settings = settings or config.get_settings()
-    store = storage.Storage(settings.db_path)
+    store = storage.Storage(
+        settings.db_path,
+        allow_duplicate_commitment=settings.allow_duplicate_commitment,
+        allow_session_reuse=settings.allow_session_reuse,
+    )
 
     app = FastAPI(title=TITLE, version="0.1.0")
     app.state.settings = settings
     app.state.store = store
+    if settings.vulnerable:
+        vuln.warn_experiment_mode(settings)
+        app.state.predictable_challenge = vuln.PredictableChallenge()
 
     @app.exception_handler(errors.AppError)
     async def _app_error_handler(request: Request, exc: errors.AppError):
@@ -75,7 +92,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
         if not params.is_valid_group_element(R):
             raise errors.invalid_request("R is not a valid group element")
 
-        c = params.random_challenge()
+        c = _pick_challenge(app)
         record = store.start_session(
             terminal_id,
             params.int_to_hex(R),
