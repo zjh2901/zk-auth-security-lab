@@ -1,0 +1,194 @@
+/* zk-auth Web 控制台样式 —— 无框架、无外部 CDN。
+   颜色角色取自 dataviz 参考调色板：状态色 + 明确图标/文字标签，绝不只靠颜色传意。 */
+
+:root {
+  --surface-1: #ffffff;
+  --surface-page: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --gridline: #e7e7e7;
+  --baseline: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --good: #0aac23;
+  --critical: #dc3c3d;
+  --serious: #f18a59;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --label-on-fill: #ffffff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --surface-1: #191919;
+    --surface-page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --gridline: #303030;
+    --baseline: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --good: #0aac23;
+    --critical: #eb6263;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface-1: #191919;
+  --surface-page: #0b0b0b;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --gridline: #303030;
+  --baseline: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --good: #0aac23;
+  --critical: #eb6263;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+code, .mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--gridline);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.topbar {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand h1 { margin: 0; font-size: 1.3rem; }
+.subtitle { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+
+.topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn:hover { border-color: var(--baseline); }
+
+.banner {
+  margin: 12px auto;
+  max-width: 1100px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--critical);
+  background: rgba(220, 60, 61, 0.10);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.layout { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.card h2 { margin-top: 0; }
+.card-note { color: var(--text-secondary); font-size: 0.9rem; margin-top: -8px; }
+
+.hidden { display: none; }
+
+/* 时间线 */
+.timeline { list-style: none; margin: 16px 0 0; padding: 0; }
+.tl-step { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--gridline); }
+.tl-step:last-child { border-bottom: none; }
+.tl-dot {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--series-1);
+  color: var(--label-on-fill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.tl-body h3 { margin: 0 0 4px; font-size: 1rem; }
+.tl-body p { margin: 0; color: var(--text-secondary); }
+
+/* 攻击卡片 */
+.attack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
+.attack-card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.attack-card h3 { margin: 0 0 10px; font-size: 1rem; }
+.rate-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.rate-label { flex: 0 0 76px; font-size: 0.82rem; color: var(--text-secondary); }
+.rate-bar { flex: 1; height: 18px; background: var(--gridline); border-radius: 4px; overflow: hidden; position: relative; }
+.rate-fill { height: 100%; border-radius: 4px; }
+.rate-fill.vuln { background: var(--critical); }
+.rate-fill.fixed { background: var(--good); }
+.rate-value { flex: 0 0 auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.rate-value .num { font-weight: 700; }
+.attack-meta { font-size: 0.78rem; color: var(--text-secondary); margin-top: 8px; border-top: 1px solid var(--gridline); padding-top: 8px; }
+
+.empty { color: var(--text-secondary); padding: 12px; text-align: center; }
+.source-note { font-size: 0.78rem; color: var(--text-secondary); margin-top: 12px; word-break: break-all; }
+
+/* 实时数据表格 */
+.live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .live-grid { grid-template-columns: 1fr; } }
+.live-grid h3 { margin: 0 0 10px; font-size: 1rem; }
+.count-chip { color: var(--text-secondary); font-weight: 400; font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--gridline); }
+th { color: var(--text-secondary); font-weight: 600; }
+
+/* 报文示例 */
+.messages { margin-top: 12px; display: grid; gap: 12px; }
+.msg { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.msg-head { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--gridline); }
+.msg-head .step-chip { background: var(--series-1); color: var(--label-on-fill); border-radius: 4px; padding: 2px 8px; font-weight: 700; }
+.msg-head h3 { margin: 0; font-size: 0.95rem; }
+.msg-head .method { font-size: 0.75rem; color: var(--text-secondary); }
+.msg-body { padding: 10px 12px; }
+.msg-body pre { margin: 6px 0; padding: 8px; background: var(--gridline); border-radius: 6px; overflow-x: auto; font-size: 0.78rem; }
+.fields-table td:first-child { white-space: nowrap; font-weight: 600; }
+.tag { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: 0.72rem; font-weight: 700; }
+.tag.once { background: rgba(220, 60, 61, 0.14); color: var(--critical); }
+.tag.pub { background: rgba(10, 172, 35, 0.14); color: var(--good); }
+
+.limits { margin: 0; padding-left: 20px; color: var(--text-secondary); }
+.limits li { margin: 4px 0; }
+
+.footer { max-width: 1100px; margin: 0 auto; padding: 0 20px 30px; color: var(--text-secondary); font-size: 0.8rem; text-align: center; }

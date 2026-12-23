@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-12-23T05:41:27.727922+00:00",
+  "source": {
+    "evidence_dir": "/mnt/d/信息安全实践课设代码及报告/evidence/attacks",
+    "description": "由 T-003 攻击实验的 summary JSON 聚合生成的只读快照，逐条保留 commit 与样本量；无快照时 Web 控制台显示“待测”。"
+  },
+  "results": [
+    {
+      "attack": "a01_replay",
+      "label": "A-01 重放（旧认证报文再次提交）",
+      "mode": "fixed",
+      "n": 100,
+      "successes": 0,
+      "success_rate": 0.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_REPLAY": 0
+      },
+      "started_at": "20261223_132749",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "a01_replay",
+      "label": "A-01 重放（旧认证报文再次提交）",
+      "mode": "vuln",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_REPLAY": 1
+      },
+      "started_at": "20261223_132741",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "a02_parallel",
+      "label": "A-02 并发会话承诺复用",
+      "mode": "fixed",
+      "n": 100,
+      "successes": 0,
+      "success_rate": 0.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_CLIENT_REUSE": 0
+      },
+      "started_at": "20261223_132802",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "a02_parallel",
+      "label": "A-02 并发会话承诺复用",
+      "mode": "vuln",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_CLIENT_REUSE": 1
+      },
+      "started_at": "20261223_132754",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "a03_predictable",
+      "label": "A-03 挑战可预测",
+      "mode": "fixed",
+      "n": 100,
+      "successes": 0,
+      "success_rate": 0.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_PREDICTABLE": 0
+      },
+      "started_at": "20261223_132810",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "a03_predictable",
+      "label": "A-03 挑战可预测",
+      "mode": "vuln",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "LAB_VULN_PREDICTABLE": 1
+      },
+      "started_at": "20261223_132804",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "normal",
+      "label": "正常认证对照",
+      "mode": "client_reuse",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "vuln_client_reuse": 1
+      },
+      "started_at": "20261223_132829",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "normal",
+      "label": "正常认证对照",
+      "mode": "fixed",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {},
+      "started_at": "20261223_132815",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "normal",
+      "label": "正常认证对照",
+      "mode": "predictable",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "vuln_predictable": 1
+      },
+      "started_at": "20261223_132824",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    {
+      "attack": "normal",
+      "label": "正常认证对照",
+      "mode": "replay",
+      "n": 100,
+      "successes": 100,
+      "success_rate": 1.0,
+      "seed": 20261223,
+      "flags": {
+        "vuln_replay": 1
+      },
+      "started_at": "20261223_132820",
+      "commit": "e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e",
+      "python": "3.10.12",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    }
+  ]
+}
