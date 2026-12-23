@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-23T10:32:45.657964+00:00",
+  "source": {
+    "evidence_dir": "/mnt/d/信息安全实践课设代码及报告/evidence/bench",
+    "description": "由 T-006 性能基准的 bench_summary JSON 聚合生成的只读快照，逐条保留 commit 与样本量/轮次；无快照时 Web 控制台显示“待测”。"
+  },
+  "environment": {
+    "python": "3.10.12",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "uname": "Linux localhost 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "cpu_count": 20,
+    "mem_total_kb": 7939944,
+    "commit": "38553e44b91a397dcf40bc2edca5fed9d1cf483d"
+  },
+  "results": [
+    {
+      "operation": "auth_start",
+      "mode": "fixed",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 17.9475,
+      "median_ms": 17.6313,
+      "p95_ms": 21.0496,
+      "p99_ms": 22.4524,
+      "throughput_rps": 55.8767,
+      "cpu_time_s": 4.1933,
+      "rss_peak_kb": 50240.0
+    },
+    {
+      "operation": "auth_verify",
+      "mode": "fixed",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 23.3629,
+      "median_ms": 23.0157,
+      "p95_ms": 26.269,
+      "p99_ms": 28.2052,
+      "throughput_rps": 42.79,
+      "cpu_time_s": 10.6667,
+      "rss_peak_kb": 50157.3333
+    },
+    {
+      "operation": "full_auth",
+      "mode": "client_reuse",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 40.9975,
+      "median_ms": 40.502,
+      "p95_ms": 45.7978,
+      "p99_ms": 48.7661,
+      "throughput_rps": 24.4,
+      "cpu_time_s": 14.4433,
+      "rss_peak_kb": 50200.0
+    },
+    {
+      "operation": "full_auth",
+      "mode": "fixed",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 41.2808,
+      "median_ms": 40.8739,
+      "p95_ms": 45.5286,
+      "p99_ms": 48.7935,
+      "throughput_rps": 24.2367,
+      "cpu_time_s": 14.8167,
+      "rss_peak_kb": 50177.3333
+    },
+    {
+      "operation": "full_auth",
+      "mode": "predictable",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 42.4139,
+      "median_ms": 41.8898,
+      "p95_ms": 46.7657,
+      "p99_ms": 50.2053,
+      "throughput_rps": 23.5633,
+      "cpu_time_s": 14.8467,
+      "rss_peak_kb": 50274.6667
+    },
+    {
+      "operation": "full_auth",
+      "mode": "replay",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 41.3145,
+      "median_ms": 41.0189,
+      "p95_ms": 46.0917,
+      "p99_ms": 49.5823,
+      "throughput_rps": 24.19,
+      "cpu_time_s": 14.8133,
+      "rss_peak_kb": 50193.3333
+    },
+    {
+      "operation": "register",
+      "mode": "fixed",
+      "n": 1000,
+      "rounds": 3,
+      "mean_ms": 17.6015,
+      "median_ms": 17.0047,
+      "p95_ms": 20.0384,
+      "p99_ms": 28.743,
+      "throughput_rps": 56.9867,
+      "cpu_time_s": 4.1167,
+      "rss_peak_kb": 50178.6667
+    }
+  ]
+}

@@ -74,7 +74,17 @@
       <div id="snapshot-source" class="source-note"></div>
     </section>
 
-    <!-- 3. 实时数据：终端与会话 -->
+    <!-- 3. 性能摘要（T-006，只读快照；无数据时显示“待测”） -->
+    <section class="card" aria-labelledby="perf-title">
+      <h2 id="perf-title">性能摘要（T-006）</h2>
+      <p class="card-note">
+        修复模式四类操作与三类实验脆弱模式（仅完整认证）的请求时延、吞吐与资源占用。
+        数据来自 T-006 性能基准的只读快照，无数据时显示“待测”。
+      </p>
+      <div id="perf-body" class="perf-body"></div>
+    </section>
+
+    <!-- 4. 实时数据：终端与会话 -->
     <section class="card" aria-labelledby="live-title">
       <h2 id="live-title">终端注册 / 会话查询</h2>
       <p class="card-note">实时读取服务端 SQLite 状态（不含任何私钥）。无数据时显示“待测”。</p>
@@ -105,14 +115,14 @@
       </div>
     </section>
 
-    <!-- 4. 交互报文示例与可重放字段 -->
+    <!-- 5. 交互报文示例与可重放字段 -->
     <section class="card" aria-labelledby="messages-title">
       <h2 id="messages-title">交互报文示例与可重放字段说明</h2>
       <p class="card-note">逐字段解释哪些内容可公开、哪些是一次性的，用于现场机考“指出可被重放利用的字段”。</p>
       <div id="message-examples" class="messages"></div>
     </section>
 
-    <!-- 5. 已知限制 -->
+    <!-- 6. 已知限制 -->
     <section class="card" aria-labelledby="limits-title">
       <h2 id="limits-title">已知限制</h2>
       <ul class="limits" id="limits-list"></ul>

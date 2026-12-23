@@ -23,6 +23,7 @@ _WEB_DIR = Path(__file__).resolve().parent / "web"
 STATIC_DIR = _WEB_DIR / "static"
 INDEX_PATH = STATIC_DIR / "index.html"
 SNAPSHOT_PATH = STATIC_DIR / "data" / "t003_summary.json"
+PERF_SNAPSHOT_PATH = STATIC_DIR / "data" / "performance_summary.json"
 
 # 正常认证流程的交互报文示例与可重放字段说明（静态说明，用于现场机考讲解）。
 MESSAGE_EXAMPLES: list[dict[str, Any]] = [
@@ -138,6 +139,21 @@ def load_snapshot() -> dict[str, Any] | None:
     return data
 
 
+def load_perf_snapshot() -> dict[str, Any] | None:
+    """读取仓库内只读性能快照；不存在或损坏时返回 ``None``（前端显示“待测”）。
+
+    快照由 ``scripts/bench/make_snapshot.py`` 从 ``evidence/bench/`` 的真实汇总
+    JSON 聚合生成，逐条保留 commit、样本量与轮次，绝不硬编码假结果。
+    """
+    try:
+        data = json.loads(PERF_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    return data
+
+
 def build_report(store: Any, settings: Any) -> dict[str, Any]:
     """聚合 ``GET /api/report`` 的响应体。
 
@@ -158,6 +174,7 @@ def build_report(store: Any, settings: Any) -> dict[str, Any]:
         },
         "attack_results": attack_results,
         "snapshot_source": (snapshot or {}).get("source") if snapshot else None,
+        "performance": load_perf_snapshot(),
         "message_examples": MESSAGE_EXAMPLES,
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }

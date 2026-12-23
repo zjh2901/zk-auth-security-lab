@@ -164,6 +164,11 @@ code, .mono {
 .empty { color: var(--text-secondary); padding: 12px; text-align: center; }
 .source-note { font-size: 0.78rem; color: var(--text-secondary); margin-top: 12px; word-break: break-all; }
 
+/* 性能摘要表（T-006） */
+.perf-body { margin-top: 12px; }
+.perf-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perf-table td:nth-child(n+3) { text-align: right; }
+
 /* 实时数据表格 */
 .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 800px) { .live-grid { grid-template-columns: 1fr; } }

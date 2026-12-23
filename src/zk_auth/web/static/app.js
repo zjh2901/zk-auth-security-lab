@@ -200,6 +200,75 @@ function renderSnapshotSource(source) {
 }
 
 /* ------------------------------------------------------------------ */
+/* 性能摘要（T-006 只读快照）                                            */
+/* ------------------------------------------------------------------ */
+
+const PERF_LABELS = {
+  register: "注册",
+  auth_start: "认证开始",
+  auth_verify: "验证",
+  full_auth: "完整认证",
+};
+
+const PERF_MODE_LABELS = {
+  fixed: "修复模式",
+  replay: "重放脆弱",
+  predictable: "可预测脆弱",
+  client_reuse: "承诺复用脆弱",
+};
+
+function renderPerformance(perf) {
+  const body = document.getElementById("perf-body");
+  body.innerHTML = "";
+  const results = (perf && perf.results) || [];
+  if (!results.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = PENDING;
+    body.appendChild(empty);
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.className = "perf-table";
+  const thead = document.createElement("thead");
+  thead.innerHTML =
+    "<tr><th>操作</th><th>模式</th><th>mean (ms)</th><th>median (ms)</th>" +
+    "<th>p95 (ms)</th><th>p99 (ms)</th><th>吞吐 (rps)</th><th>CPU (s)</th><th>RSS 峰值 (kB)</th></tr>";
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  results.forEach((r) => {
+    const tr = document.createElement("tr");
+    const cells = [
+      PERF_LABELS[r.operation] || r.operation,
+      PERF_MODE_LABELS[r.mode] || r.mode,
+      r.mean_ms, r.median_ms, r.p95_ms, r.p99_ms,
+      r.throughput_rps, r.cpu_time_s, r.rss_peak_kb,
+    ];
+    cells.forEach((v) => {
+      const td = document.createElement("td");
+      td.textContent = v == null ? PENDING : String(v);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  body.appendChild(table);
+
+  const src = document.createElement("div");
+  src.className = "source-note";
+  const commit = perf.environment && perf.environment.commit;
+  const n = results[0] ? results[0].n : null;
+  const rounds = results[0] ? results[0].rounds : null;
+  src.textContent =
+    "数据来源：T-006 性能基准（commit " + shortCommit(commit) +
+    "，每项 N=" + (n != null ? n : PENDING) +
+    " × " + (rounds != null ? rounds : PENDING) + " 轮）";
+  body.appendChild(src);
+}
+
+/* ------------------------------------------------------------------ */
 /* 实时终端 / 会话                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -403,6 +472,7 @@ async function refresh() {
   renderBanner(report);
   renderAttacks(report.attack_results || []);
   renderSnapshotSource(report.snapshot_source);
+  renderPerformance(report.performance || null);
   renderTerminals(terminalsData.terminals || []);
   renderSessions(sessionsData.sessions || []);
   renderMessages(report.message_examples || []);
