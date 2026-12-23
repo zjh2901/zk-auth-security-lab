@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 from zk_auth import config, params
 from zk_auth.api import create_app
 
-
 # ---------------------------------------------------------------------------
 # 辅助函数
 # ---------------------------------------------------------------------------
@@ -256,7 +255,7 @@ def test_sessions_listed_without_secrets(client):
 def test_normal_auth_100_times(client):
     """正常认证 100 次均应成功（每次生成新的 r，无承诺复用）。"""
     x, y, _ = _register(client)
-    for i in range(100):
+    for _ in range(100):
         start, verify = _full_auth(client, "T001", x)
         assert start.status_code == 200
         assert verify.status_code == 200

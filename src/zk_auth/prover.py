@@ -43,7 +43,7 @@ def _request(method: str, url: str, **kwargs: Any) -> dict:
             body = resp.json()
             raise ClientError(f"{body.get('error', 'ERROR')}: {body.get('message', '')}")
         except ValueError:
-            raise ClientError(f"HTTP {resp.status_code}: {resp.text[:200]}")
+            raise ClientError(f"HTTP {resp.status_code}: {resp.text[:200]}") from None
     return resp.json()
 
 
@@ -109,7 +109,7 @@ def load_key(key_dir: str, terminal_id: str) -> dict:
     path = key_file_path(key_dir, terminal_id)
     if not os.path.exists(path):
         raise ClientError(f"key file not found: {path}")
-    with open(path, "r", encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     return data
 

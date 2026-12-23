@@ -1,5 +1,7 @@
 # zk-auth · 电力终端零知识身份认证演示原型
 
+[![CI](https://github.com/zjh2901/zk-auth-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/zjh2901/zk-auth-security-lab/actions/workflows/ci.yml)
+
 交互式 **Schnorr** 零知识身份认证的教学原型：终端（Prover）向服务端（Verifier）
 证明自己持有私钥 `x`，全程不发送 `x`。支持终端注册、发起认证、获取挑战、提交响应
 与验证，并提供 **单页 Web 演示控制台**、**Docker 一键部署**、**三类异常攻击的修复前后
@@ -108,13 +110,30 @@ Dockerfile            compose.yaml  docker-compose 单容器部署
 ## 测试
 
 ```bash
-pytest                                   # 全部测试（含 Web/API、Docker 静态校验）
+# 全部测试 + 覆盖率（阈值 ≥60%，--cov-fail-under 会在不达标时失败）
+pytest --cov=zk_auth --cov-report=term-missing --cov-fail-under=60
+
+# 单独运行某类测试
 pytest tests/test_web.py                 # Web/API 与导入副作用回归
 pytest tests/test_docker.py              # Docker 产物校验 + 可选镜像冒烟（需 daemon）
+
+# 静态检查（lint）
+ruff check src tests scripts
 ```
 
 镜像冒烟测试需要本机 Docker daemon，否则自动跳过；干净环境完整演练见
 [docs/INSTALL.md](docs/INSTALL.md)。
+
+### 持续集成（CI）
+
+GitHub Actions 工作流见 `.github/workflows/ci.yml`，在每次 `push` 与 `pull_request` 时运行：
+
+- **lint**：`ruff check src tests scripts`；
+- **test**：`pytest --cov=zk_auth --cov-report=term-missing --cov-report=xml --cov-fail-under=60`，并把覆盖率报告（`coverage.xml`）上传为 artifact；
+- **build**：`docker build -t zk-auth:ci .`，验证 Dockerfile 可构建镜像（不推送任何镜像，不依赖 GitHub Secrets）。
+
+本地开发依赖安装：`pip install -e ".[test]"`（含 pytest、pytest-cov、httpx、ruff）。
+CI 运行状态见仓库顶部徽章或 Actions 页面。
 
 ## 已知限制
 
