@@ -26,8 +26,8 @@
 | P2 | 配置与密钥分离 | 通过配置文件/环境变量配置，仓库无口令和私钥 | 编码会话 | 进行中（配置/.env 示例与客户端私钥已实现；提交前做密钥扫描） | 源码和 `.env.example`；待最终扫描 |
 | P3 | 可调用接口 | ≥1 个 REST API 或 CLI，参数与错误码有文档 | 编码会话 | 已完成（API/CLI 及 `docs/API.md`） | commit 33f1db3、dbceb72；`docs/API.md` |
 | P4 | 面向用户的输出 | Web 界面/告警看板/报告导出至少一种 | 编码会话 | 进行中（Web 在 1764 正常；性能/测试摘要待 T-006；待合并） | commit dbceb72；`evidence/t004_web_console*.png` |
-| P5 | 测试 | 单元测试覆盖率 ≥60%，含端到端用例 | 编码会话 | 进行中（最新 77 passed 含 Docker 测试；最终覆盖率/CI 待补） | 编码会话报告；待补覆盖率/CI |
-| P6 | 自动化 | CI（lint/test/build/镜像）通过，有 tag 和 CHANGELOG | 编码会话 | 待开始 | |
+| P5 | 测试 | 单元测试覆盖率 ≥60%，含端到端用例 | 编码会话 | 已完成（77 passed，覆盖率 92%，CI 通过） | commit ecc77bf；`evidence/t005_ci_final.png` |
+| P6 | 自动化 | CI（lint/test/build/镜像）通过，有 tag 与 CHANGELOG | 编码会话 | 已完成（feature/main/v0.1.0 的 CI 均通过；tag 与 CHANGELOG 已存在） | `ecc77bf`；tag `v0.1.0`；`CHANGELOG.md`；GitHub Actions |
 | P7 | 文档 | README + 用户手册 + 设计说明书（含技术取舍） | 编码会话 / 报告会话 | 进行中（README/INSTALL/USER_GUIDE/API 已生成，待人工审阅） | commit dbceb72；`docs/*.md` |
 | P8 | 质量与基准 | 指标达标，提供延迟/吞吐/资源基准表并声明局限 | 编码会话 / 本对话 | 待开始 | |
 

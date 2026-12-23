@@ -110,16 +110,20 @@
 - 证据：`evidence/t004_web_console.png`、`evidence/t004_web_console_with_data.png`；部署截图/耗时待补。
 - 未解决问题：空态截图在加载完成后是否显示“待测”仍需确认；Web 页面尚未包含性能/测试摘要，留待 T-006；Storage 跨模式约束限制仍留给后续。
 
-## T-005：完整测试、CI、标签与变更记录（待开始）
+## T-005：完整测试、CI、标签与变更记录（已完成）
 
-- 日期：待开始（依赖 T-004）
+- 日期：2026-12-23（依赖 T-004）
 - 目标：补齐单元/端到端测试，覆盖率达到 ≥60%；配置 CI（lint/test/build 镜像），创建 tag 和 CHANGELOG。
 - 允许修改：`tests/`、CI 配置（如 `.github/workflows/`）、README 测试说明、CHANGELOG、tag；不得修改 `docs/control/`。
 - 禁止事项：不通过降低安全测试标准来凑覆盖率；不伪造 CI 结果；不把本地未通过的命令写成已通过。
 - 验收标准：覆盖率证据、E2E 证据、CI 流水线通过、tag 和 CHANGELOG 存在。
 - 需要返回的证据：覆盖率报告、CI 链接/截图、tag、commit、测试日志。
 - 时间限制：约 0.5 天。
-- 状态：待开始。
+- 状态：已完成并合并 main；CI 在 feature、main、v0.1.0 tag 三处均通过
+- 结果与 commit：分支 `feat/t005-ci-release`，commit `ecc77bf`；main 已合并到 `ecc77bf`；77 passed，覆盖率 92%；ruff、pytest、Docker build 三个 CI job 通过；tag `v0.1.0`；`CHANGELOG.md` 已添加。
+- 远端：`https://github.com/zjh2901/zk-auth-security-lab`；Actions 最新 run 对 `main` 和 `v0.1.0` 均显示成功；CI 截图归档为 `evidence/t005_ci_final.png`。
+- 验收记录：覆盖率 92% ≥ 60%；端到端与 Docker 测试包含在 77 passed 中；lint 检查（ruff）CI job 通过；仓库无 `.env`/数据库/私钥；tag 与 CHANGELOG 存在且版本一致。
+- 已知非阻塞项：GitHub Actions 对 Node.js 20 的弃用提示；不影响当前 CI。
 
 ## T-006：性能基准与报告数据（待开始）
 

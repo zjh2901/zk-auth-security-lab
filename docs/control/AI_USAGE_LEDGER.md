@@ -22,6 +22,8 @@
 | L-013 | 2026-12-23 | DeepSeek Harness | 本对话 / 验收 | 审查 T-003 代码、测试报告和证据 JSON，核对统计结果并更新记录 | T-003 报告、commit e4affb3、`evidence/attacks/**/*_summary.json` | 接受 T-003 主体；核对 n=100、修复前 100%、修复后 0%、正常认证 100%；记录 E-004（重放定义自检修正）；保留 Storage 跨模式约束为 T-004 待办 | 人工复跑已完成（2026-12-23 13:27–13:28 新证据）；合并 feat 分支待完成 | 本轮文档更新；T-003 分支 commit e4affb3 |
 | L-014 | 2026-12-23 | Claude Code（Harness）+ DeepSeek v4 Pro（模型） | 编码会话 / T-004 | 实现单页 Web 控制台、`/api/report`、T-003 快照、Docker/Compose、README/安装/用户手册/API 文档 | docs/DESIGN.md、TEST_PLAN.md、T-003 证据、T-004 任务卡 | 已实现并提交（commit dbceb72）；73 passed、1 skipped、2 warnings；Web 截图与文档已产出；import 副作用修复；Docker 镜像构建未完成（代理配置失效） | 人工复验与 Docker 代理环境修复待完成；空态截图需确认 | commit dbceb72；`src/zk_auth/web/`、`scripts/build_snapshot.py`、`Dockerfile`、`compose.yaml`、`docs/*.md` |
 | L-015 | 2026-12-23 | DeepSeek Harness | 本对话 / 验收 | 审查 T-004 报告、提交文件、Web 截图与 Docker 产物 | T-004 报告、commit dbceb72、截图、Dockerfile/compose | 接受 Web/文档/测试主体；发现 Docker 环境验证未完成、`.env`/数据卷配置冲突和空态截图问题；Docker 代理改为 FlClash 7890 后已验证最终端口 1764 | 修复工作树待提交；人工 pytest/CLI 与空态最终确认待完成；T-004 合并待完成 | 本轮文档更新；T-004 分支 commit dbceb72 及未提交修复 |
+| L-016 | 2026-12-23 | Claude Code（Harness）+ DeepSeek v4 Pro（模型） | 编码会话 / T-005 | 实现完整测试、ruff、GitHub Actions CI、覆盖率门槛、tag 与 CHANGELOG | T-005 任务卡、TEST_PLAN、现有测试和 CI 产物 | 已提交 ecc77bf；77 passed、覆盖率 92%；CI 三个 job 通过；tag v0.1.0 与 CHANGELOG 落地；远端已推送 | 人工 pytest/CI 证据核对通过；GitHub Actions Node.js 20 弃用提示为非阻塞 | commit ecc77bf；`.github/workflows/ci.yml`、`CHANGELOG.md`；`evidence/t005_ci_final.png` |
+| L-017 | 2026-12-23 | DeepSeek Harness | 本对话 / 验收 | 核对 T-005 的 main/tag CI、覆盖率、tag、CHANGELOG 与远端状态 | GitHub Actions 截图、覆盖率表、git 状态 | 确认 T-005 验收通过；main 与 v0.1.0 CI 均绿色；覆盖率 92% | 无阻塞项；后续进入 T-006 | 本轮文档更新；`evidence/t005_ci_final.png` |
 
 ## 更新检查清单
 

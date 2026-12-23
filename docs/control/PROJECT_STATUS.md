@@ -56,30 +56,23 @@
   - 证据位于 `evidence/attacks/`（raw/summary CSV/JSON，记录 commit e4affb3）；
   - 自检修正的重放定义补充已记录 E-004；
   - 人工复跑通过（2026-12-23 13:27–13:28 新证据）；已合并。
-- T-004 已由编码会话完成：分支 `feat/t004-product-demo`，实现 commit `dbceb72`；最新测试 77 passed（含 Docker 测试/smoke test）；Web 控制台截图已归档；README/INSTALL/USER_GUIDE/API 文档已落地；修复了 import 时创建默认 DB 的副作用；
-  - Docker 环境已修复：FlClash Allow LAN（端口 7890）+ Docker Desktop 代理到当前 WLAN IP:7890；
+- T-004 已完成并合并 main（merge commit `6734acc`）：77 passed（含 Docker 测试/smoke test）；Web 控制台截图已归档；README/INSTALL/USER_GUIDE/API 文档已落地；修复了 import 时创建默认 DB 的副作用；
   - 带 `.env`、端口=学号后四位 1764 的最终部署已验证：容器 healthy、端口 1764、浏览器页面正常；
-  - 已知环境修复（`.env`/数据卷路径）与测试仍在工作树待提交；
-  - 空态截图仍显示“加载中…”，需确认加载完成后是否正确显示“待测”；Web 性能/测试摘要留待 T-006；
-  - 人工 pytest/CLI 最终复验、提交和合并 T-004 待完成。
+  - `.env`/数据卷路径修复已提交；空态提示与 Web 性能摘要仍作为后续小项（性能摘要留待 T-006）。
+- T-005 已完成并合并 main（commit `ecc77bf`，tag `v0.1.0`）：77 passed、覆盖率 92%；GitHub Actions 的 lint、test、Docker build 三个 job 在 feature、main、v0.1.0 tag 均通过；`CHANGELOG.md` 已添加；
+  - 远端仓库：`https://github.com/zjh2901/zk-auth-security-lab`；CI 截图归档为 `evidence/t005_ci_final.png`。
+- M4 已有 E-001–E-005 共 5 条真实模型错误记录。
 
 尚未完成：
 
-尚未完成：
-
-- T-004 人工复验（pytest、浏览器、空态）与 Docker 环境修复/补测；
-- T-005：测试/CI、tag、CHANGELOG；
 - T-006：性能基准与报告数据；
-- 报告、视频、打印稿、盲测演练、GitHub 远端；
-- M4 仍需真实错误案例至少 1 条（当前 E-001–E-004，共 4 条）。
+- T-006 完成后，本对话范围内的产品/设计验收即可收尾。
 
 ## 4. 下一步顺序
 
-1. 修复 Docker 代理环境（FlClash Allow LAN + Docker Desktop 改为当前 WLAN IP:7993），补测 T-004 的 Compose 部署与启动耗时；
-2. 人工在 WSL 复跑 T-004 pytest、浏览器和 CLI/注册认证，确认空态与页面后合并 `feat/t004-product-demo` 到 `main`；
-3. T-005：测试、覆盖率、CI、tag、CHANGELOG；
-4. T-006：性能基准、报告数据；
-5. 报告会话整理报告，准备视频、打印稿和答辩。
+1. 完成 T-006：注册 / auth start / verify / 完整认证的性能基准；N=1000、3 轮；输出 mean/median/p95/p99、吞吐、CPU/内存；比较修复模式与实验脆弱模式；原始与汇总数据写入 `evidence/bench/`；
+2. 人工复跑 T-006 基准和测试；
+3. 更新 T-006 任务卡和 AI 台账，做最终设计验收。
 
 ## 5. 会话分工
 
