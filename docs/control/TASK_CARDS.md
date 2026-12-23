@@ -125,9 +125,9 @@
 - 验收记录：覆盖率 92% ≥ 60%；端到端与 Docker 测试包含在 77 passed 中；lint 检查（ruff）CI job 通过；仓库无 `.env`/数据库/私钥；tag 与 CHANGELOG 存在且版本一致。
 - 已知非阻塞项：GitHub Actions 对 Node.js 20 的弃用提示；不影响当前 CI。
 
-## T-006：性能基准与报告数据（待开始）
+## T-006：性能基准与报告数据（已完成并合并 main）
 
-- 日期：待开始（依赖 T-004）
+- 日期：2026-12-23（依赖 T-004）
 - 目标：测量注册、start、verify 和端到端性能；对比修复前后；导出可复现数据。
 - 输入/必读：`docs/TEST_PLAN.md`、`docs/ATTACK_MATRIX.md`。
 - 允许修改：`scripts/bench/`、报告数据导出代码；数据写入 `evidence/bench/`。
@@ -135,6 +135,12 @@
 - 验收标准：N=1000（重复 3 轮）或记录限制；输出 mean/median/p95/p99、吞吐、CPU/内存；包含环境和 commit。
 - 需要返回的证据：基准脚本、原始 CSV/JSON、汇总表。
 - 时间限制：约 0.5 天。
-- 状态：待开始。
+- 状态：已完成并合并 main；CI 在 feature 与 main 均通过
+- 结果与 commit：分支 `feat/t006-benchmark`，提交 `63efcb7`（基准/Web）和 `4f90516`（Docker 测试路径/微基准）；main 已快进到 `4f90516`；CI 的 lint/test/build 三个 job 在分支和 main 均通过。
+- 测试：77 passed、0 failed、0 skipped；Docker smoke test 实际运行并通过；ruff 通过。
+- 基准：N=1000×3 轮；register 17.60ms、auth_start 17.95ms、auth_verify 23.36ms、full_auth 41.28ms（均值）；修复模式与三种实验脆弱模式的完整认证差异在 ±3% 内；微基准证据 `evidence/bench/micro_bench_20261223_204010.json`。
+- 证据：`evidence/bench/bench_summary_20261223_181754.{json,csv}`、各操作/模式原始目录、`performance_comparison.md`；主基准实际基于 commit `38553e4`，收尾提交未改变核心协议/存储/API 路径，已在对比文档中说明。
+- Web：性能摘要只读快照 `src/zk_auth/web/static/data/performance_summary.json` 与页面性能区已实现。
+- CI 截图：`evidence/t006_ci_final.png`。
 
 > 任务卡由控制会话生成；编码完成后追加结果，不修改已完成任务的目标和验收标准。所有编码任务都在独立分支执行，并在 commit 信息中注明 AI 辅助部分。

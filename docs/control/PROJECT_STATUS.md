@@ -61,18 +61,16 @@
   - `.env`/数据卷路径修复已提交；空态提示与 Web 性能摘要仍作为后续小项（性能摘要留待 T-006）。
 - T-005 已完成并合并 main（commit `ecc77bf`，tag `v0.1.0`）：77 passed、覆盖率 92%；GitHub Actions 的 lint、test、Docker build 三个 job 在 feature、main、v0.1.0 tag 均通过；`CHANGELOG.md` 已添加；
   - 远端仓库：`https://github.com/zjh2901/zk-auth-security-lab`；CI 截图归档为 `evidence/t005_ci_final.png`。
+- T-006 已完成并合并 main（`4f90516`）：77 passed、覆盖率 92%、0 failed、0 skipped；ruff 通过；
+  - 基准基于 N=1000×3 轮：register 17.60ms、auth_start 17.95ms、auth_verify 23.36ms、full_auth 41.28ms；修复模式与三种实验脆弱模式差异在 ±3% 内；
+  - 微基准与原始/汇总数据位于 `evidence/bench/`；Web 性能摘要已实现；
+  - 分支与 main 的 CI 均通过，CI 截图归档为 `evidence/t006_ci_final.png`。
 - M4 已有 E-001–E-005 共 5 条真实模型错误记录。
 
-尚未完成：
+## 4. 设计/实现范围状态
 
-- T-006：性能基准与报告数据；
-- T-006 完成后，本对话范围内的产品/设计验收即可收尾。
-
-## 4. 下一步顺序
-
-1. 完成 T-006：注册 / auth start / verify / 完整认证的性能基准；N=1000、3 轮；输出 mean/median/p95/p99、吞吐、CPU/内存；比较修复模式与实验脆弱模式；原始与汇总数据写入 `evidence/bench/`；
-2. 人工复跑 T-006 基准和测试；
-3. 更新 T-006 任务卡和 AI 台账，做最终设计验收。
+T-002–T-006 的技术实现、测试、CI、攻击验证和性能基准均已完成并通过人工/CI 验收。  
+本对话范围内不再有待开发的代码任务；课程报告、视频和打印/提交材料不在本对话范围内。
 
 ## 5. 会话分工
 
