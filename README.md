@@ -71,7 +71,7 @@ CLI 用法与密钥说明见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)。
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `ZK_AUTH_PORT` | `8000` | 服务监听/映射端口，**按学号后四位填写** |
-| `ZK_AUTH_DB_PATH` | `data/zk_auth.db` | SQLite 数据库路径（容器内默认 `/data/zk_auth.db`，挂数据卷） |
+| `ZK_AUTH_DB_PATH` | `data/zk_auth.db` | SQLite 数据库路径，**仅本地开发生效**。Docker 容器内固定为 `/data/zk_auth.db`（挂数据卷），不受 `.env` 影响 |
 | `ZK_AUTH_SESSION_TTL` | `120` | 认证会话 TTL（秒） |
 | `LAB_VULN_REPLAY` | `0` | A-01 重放脆弱模式（实验开关，默认关闭） |
 | `LAB_VULN_PREDICTABLE` | `0` | A-03 挑战可预测脆弱模式（实验开关，默认关闭） |
@@ -79,6 +79,8 @@ CLI 用法与密钥说明见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)。
 
 - 脆弱开关**只能通过环境变量**开启，**不能通过 Web UI 开关**，且**不是默认部署配置**；
   仅用于本地攻击验证实验。
+- `ZK_AUTH_DB_PATH` 仅对**本地开发**（直接运行 uvicorn）生效；`docker compose` 部署时
+  容器内数据库**固定**写到数据卷 `/data/zk_auth.db`，不会读取 `.env` 中的该值。
 - `.env`、私钥、数据库与证据文件均**不入库**；仓库只提供 `.env.example`。
 
 ## 演示流程

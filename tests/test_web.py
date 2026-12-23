@@ -85,6 +85,32 @@ def test_snapshot_has_commit_per_result():
         assert r.get("commit"), "each snapshot result must carry a commit"
 
 
+def test_empty_db_lists_return_empty(client):
+    """空数据库时终端/会话列表为空，驱动前端渲染“待测”而非“加载中…”。"""
+    assert client.get("/api/terminals").json()["terminals"] == []
+    assert client.get("/api/sessions").json()["sessions"] == []
+
+
+def test_frontend_empty_state_renders_pending_not_loading():
+    """index.html 里的“加载中…”占位符会被 renderAttacks 清空，空数据渲染“待测”。"""
+    app_js = (report.STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    index_html = (report.STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+    # 唯一的“加载中…”占位符位于 #attack-cards 网格内
+    assert index_html.count("加载中…") == 1
+    assert 'id="attack-cards"' in index_html
+    # renderAttacks 首先清空该容器，再以“待测”填充空分支
+    assert 'const PENDING = "待测";' in app_js
+    assert 'grid.innerHTML = ""' in app_js
+    # 终端/会话/报文示例的空数据分支同样落到“待测”
+    for empty_marker in (
+        'body.innerHTML = \'<tr><td colspan="3" class="empty">\' + PENDING',
+        'body.innerHTML = \'<tr><td colspan="4" class="empty">\' + PENDING',
+        'wrap.innerHTML = \'<div class="empty">\' + PENDING',
+    ):
+        assert empty_marker in app_js, empty_marker
+
+
 # ---------------------------------------------------------------------------
 # 导入副作用回归（T-004 修复：import 不应在仓库内默认创建 data/zk_auth.db）
 # ---------------------------------------------------------------------------

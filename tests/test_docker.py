@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import socket
 import subprocess
@@ -50,6 +51,71 @@ def test_env_example_documents_port_and_flags():
     assert "LAB_VULN_REPLAY=0" in text
     assert "LAB_VULN_PREDICTABLE=0" in text
     assert "LAB_VULN_CLIENT_REUSE=0" in text
+
+
+# ---------------------------------------------------------------------------
+# 带 .env 的 compose 解析测试（不依赖 daemon，只需 docker compose CLI）
+# ---------------------------------------------------------------------------
+
+
+def _compose_available() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    try:
+        subprocess.run(
+            ["docker", "compose", "version"],
+            capture_output=True,
+            timeout=30,
+            check=True,
+        )
+        return True
+    except Exception:
+        return False
+
+
+COMPOSE_AVAILABLE = _compose_available()
+
+
+@pytest.mark.skipif(not COMPOSE_AVAILABLE, reason="docker compose CLI unavailable")
+def test_compose_config_resolves_env_file(tmp_path):
+    """复制 .env.example 为 .env 并设置端口后，docker compose config 必须：
+
+    - 容器 DB 路径固定为 ``/data/zk_auth.db``（不被 .env 的本地路径覆盖）；
+    - 端口映射与 .env 设置一致；
+    - 脆弱开关默认仍为 0（修复模式）。
+    """
+    env_file = tmp_path / ".env"
+    text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
+    port = str(_free_port())
+    text = re.sub(r"(?m)^ZK_AUTH_PORT=.*$", f"ZK_AUTH_PORT={port}", text)
+    env_file.write_text(text, encoding="utf-8")
+
+    result = subprocess.run(
+        [
+            "docker", "compose",
+            "-f", str(REPO_ROOT / "compose.yaml"),
+            "--env-file", str(env_file),
+            "config",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+
+    # 容器 DB 路径固定为 /data/zk_auth.db，不被 .env 的 data/zk_auth.db 覆盖
+    assert "ZK_AUTH_DB_PATH: /data/zk_auth.db" in out
+    assert "ZK_AUTH_DB_PATH: data/zk_auth.db" not in out
+
+    # 端口映射与 .env 设置一致
+    assert f"target: {port}" in out
+    assert f'published: "{port}"' in out
+
+    # 脆弱开关默认仍为 0
+    assert 'LAB_VULN_REPLAY: "0"' in out
+    assert 'LAB_VULN_PREDICTABLE: "0"' in out
+    assert 'LAB_VULN_CLIENT_REUSE: "0"' in out
 
 
 # ---------------------------------------------------------------------------

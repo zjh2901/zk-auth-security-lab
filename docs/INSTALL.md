@@ -60,6 +60,10 @@ docker compose ps
 docker compose logs -f zk-auth
 ```
 
+> 说明：`.env` 中的 `ZK_AUTH_DB_PATH` 仅对**本地开发**（直接运行 uvicorn）生效；
+> Docker 部署时容器内数据库**固定**写到数据卷 `/data/zk_auth.db`，不会读取 `.env`
+> 中的该值。因此复制 `.env` 后只需设置 `ZK_AUTH_PORT`，无需（也不应）修改数据库路径。
+
 ### 2.3 验证可访问
 
 ```bash
