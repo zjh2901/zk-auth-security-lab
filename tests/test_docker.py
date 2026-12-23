@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import socket
@@ -77,45 +78,50 @@ COMPOSE_AVAILABLE = _compose_available()
 
 
 @pytest.mark.skipif(not COMPOSE_AVAILABLE, reason="docker compose CLI unavailable")
-def test_compose_config_resolves_env_file(tmp_path):
+def test_compose_config_resolves_env_file():
     """复制 .env.example 为 .env 并设置端口后，docker compose config 必须：
 
     - 容器 DB 路径固定为 ``/data/zk_auth.db``（不被 .env 的本地路径覆盖）；
     - 端口映射与 .env 设置一致；
     - 脆弱开关默认仍为 0（修复模式）。
+
+    环境文件写到仓库内（``REPO_ROOT`` 下），避免 Docker Desktop（Windows CLI）把
+    WSL 的 ``/tmp`` 路径错误映射为 ``D:\\tmp`` 而找不到文件；结束后清理。
     """
-    env_file = tmp_path / ".env"
+    env_file = REPO_ROOT / f".env.test-{os.getpid()}"
     text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
     port = str(_free_port())
     text = re.sub(r"(?m)^ZK_AUTH_PORT=.*$", f"ZK_AUTH_PORT={port}", text)
     env_file.write_text(text, encoding="utf-8")
+    try:
+        result = subprocess.run(
+            [
+                "docker", "compose",
+                "-f", _docker_path(REPO_ROOT / "compose.yaml"),
+                "--env-file", _docker_path(env_file),
+                "config",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        assert result.returncode == 0, result.stderr
+        out = result.stdout
 
-    result = subprocess.run(
-        [
-            "docker", "compose",
-            "-f", str(REPO_ROOT / "compose.yaml"),
-            "--env-file", str(env_file),
-            "config",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    assert result.returncode == 0, result.stderr
-    out = result.stdout
+        # 容器 DB 路径固定为 /data/zk_auth.db，不被 .env 的 data/zk_auth.db 覆盖
+        assert "ZK_AUTH_DB_PATH: /data/zk_auth.db" in out
+        assert "ZK_AUTH_DB_PATH: data/zk_auth.db" not in out
 
-    # 容器 DB 路径固定为 /data/zk_auth.db，不被 .env 的 data/zk_auth.db 覆盖
-    assert "ZK_AUTH_DB_PATH: /data/zk_auth.db" in out
-    assert "ZK_AUTH_DB_PATH: data/zk_auth.db" not in out
+        # 端口映射与 .env 设置一致
+        assert f"target: {port}" in out
+        assert f'published: "{port}"' in out
 
-    # 端口映射与 .env 设置一致
-    assert f"target: {port}" in out
-    assert f'published: "{port}"' in out
-
-    # 脆弱开关默认仍为 0
-    assert 'LAB_VULN_REPLAY: "0"' in out
-    assert 'LAB_VULN_PREDICTABLE: "0"' in out
-    assert 'LAB_VULN_CLIENT_REUSE: "0"' in out
+        # 脆弱开关默认仍为 0
+        assert 'LAB_VULN_REPLAY: "0"' in out
+        assert 'LAB_VULN_PREDICTABLE: "0"' in out
+        assert 'LAB_VULN_CLIENT_REUSE: "0"' in out
+    finally:
+        env_file.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -140,6 +146,24 @@ def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
+
+
+def _docker_path(p: Path) -> str:
+    """返回 Docker CLI 在当前环境可解析的路径。
+
+    - 原生 Linux（无 ``wslpath``）：直接返回 Linux 路径；
+    - WSL + Docker Desktop：daemon 运行时 ``/mnt/d`` 会被正确翻译为 ``D:\\``，直接
+      用 WSL 路径；daemon 未运行时 Docker 会把 ``/mnt/d`` 误解析为 ``D:\\mnt\\d``，
+      需用 ``wslpath -w`` 手动转为 Windows 路径。
+    """
+    if shutil.which("wslpath") is None:
+        return str(p)
+    if DOCKER_AVAILABLE:
+        return str(p)
+    out = subprocess.run(
+        ["wslpath", "-w", str(p)], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    return out
 
 
 @pytest.mark.skipif(not DOCKER_AVAILABLE, reason="docker daemon unavailable")
