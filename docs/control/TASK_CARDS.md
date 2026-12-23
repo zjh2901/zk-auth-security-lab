@@ -61,9 +61,9 @@
 - 人工 CLI smoke：keygen 生成私钥文件（0600，仅客户端）；register 返回 HTTP 201；auth 返回 `success/authenticated: true`。
 - 证据：编码会话报告、commit 33f1db3、`src/zk_auth/`、`tests/`、人工 pytest/CLI 截图；建议截图归档到 `evidence/t002_human_verification.png`。
 
-## T-003：脆弱模式与三类异常验证（待开始）
+## T-003：脆弱模式与三类异常验证（已验证，待合并）
 
-- 日期：待开始（依赖 T-002）
+- 日期：2026-12-23（依赖 T-002）
 - 目标：实现显式脆弱配置和 A-01/A-02/A-03 验证脚本，完成修复前后对照实验；生成 `evidence/attacks/` 原始数据。
 - 输入/必读：`docs/DESIGN.md`、`docs/ATTACK_MATRIX.md`、`docs/TEST_PLAN.md`、T-002 的实现。
 - 允许修改：`src/` 中用于实验模式的部分、`scripts/attacks/`、`tests/attacks/`；不得修改 `docs/control/`。
@@ -77,7 +77,11 @@
 - 需要运行的测试：攻击脚本、`tests/attacks/`、正常流回归。
 - 需要返回的证据：攻击脚本、原始 JSON/CSV、汇总表、commit、测试输出。
 - 时间限制：约 1 天。
-- 状态：待开始。
+- 状态：编码会话实现完成；人工复跑 pytest 与三类攻击脚本通过；待合并到 main
+- 结果与 commit：分支 `feat/t003-vulnerability-lab`，commit `e4affb3e66f5d9cec732ca6e6649d5d9ebdc770e`；62 passed，覆盖率 93%；新增脆弱开关/攻击脚本/tests；A-01 100%→0%、A-02 恢复/冒充 100%→0%、A-03 100%→0%，正常认证 100%。
+- 人工验证：2026-12-23 13:27–13:28 在 WSL 复跑 `python -m scripts.attacks.run_all --n 100 --seed 20261223`；新证据的 A-01/A-02/A-03 修复前均为 100/100，修复后均为 0/100；normal 各模式均为 100/100；全部 summary 的 commit 为 e4affb3。
+- 已知限制：Storage 的唯一约束不跨模式迁移，同一 SQLite 库切换脆弱/修复模式需使用独立库；实验已使用独立临时库，T-004 如需可加显式校验。
+- 证据：`evidence/attacks/` 下三类实验的 raw/summary CSV/JSON，均记录 commit e4affb3；编码会话报告。
 
 ## T-004：Web 控制台、Docker 与部署文档（待开始）
 
@@ -87,11 +91,14 @@
 - 允许修改：`web/` 或静态资源、Dockerfile、Compose、README/部署文档、必要 API；不得修改 `docs/control/`。
 - 禁止事项：不引入 Redis/Kubernetes/TLS 等非必需组件；不在仓库提交 `.env`、私钥；界面不得生成/保存服务端私钥。
 - 验收标准：
-  1. Web 页面可访问，能展示终端/会话/结果并导出 JSON/HTML；
-  2. `docker compose up --build` 在干净 Ubuntu 22.04 环境 10 分钟内可用；
-  3. 端口按学号后四位，健康检查有效；
-  4. 仓库无密钥和 `.env`，`.env.example` 说明配置；
-  5. README/安装步骤可按文档盲测。
+  1. 单页 Web 控制台可访问，包含：正常认证流程时间线、三类异常修复前后结果卡片、性能/测试摘要、认证报文及可重放字段分析、JSON/HTML 报告导出；
+  2. 结果数据必须来自真实 API 或由 T-003 证据生成的快照，并标明数据来源/版本；无数据时显示“待测”，不得硬编码假结果；
+  3. 使用静态 HTML/CSS/JS 或服务端模板，不引入 React/Vue/外部 CDN；实验模式需醒目提示，默认修复模式；
+  4. `docker compose up --build` 在干净 Ubuntu 22.04 环境 10 分钟内可用；
+  5. 端口按学号后四位，健康检查有效，SQLite 数据放数据卷，支持 `ZK_AUTH_DB_PATH`；
+  6. 仓库无密钥和 `.env`，`.env.example` 说明配置；
+  7. README/安装/用户手册/API 文档足以支持盲测和演示。
+- 演示数据建议：将 T-003 的 summary JSON 汇总为仓库内只读快照（或由脚本生成到数据卷），页面显示 commit 与样本量；不要现场运行 100 次实验。
 - 需要运行的测试：本地启动、健康检查、一次注册/认证、干净克隆部署演练。
 - 需要返回的证据：启动耗时、页面截图、Docker 日志、README、commit。
 - 时间限制：约 0.5–1 天。
