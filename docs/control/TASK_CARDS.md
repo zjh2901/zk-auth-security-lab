@@ -50,7 +50,16 @@
 - 需要运行的测试：`pytest`（含正常认证、非法输入、会话过期/重放/重复 R 等）；使用 `~/.venvs/zk-auth`。
 - 需要返回的证据：commit hash、变更文件、测试输出、未解决问题、AI 使用摘要（人工修改/采纳情况）。
 - 时间限制：约 0.5–1 天。
-- 状态：待开始；结果与 commit 待回填。
+- 状态：编码会话实现完成；人工于 2026-12-23 复跑 pytest 和 CLI smoke 均通过；待合并到 main
+- 结果与 commit：分支 `feat/t002-core-auth`，commit `33f1db3ccf73f246cae71778994a603a047b69f5`；51 passed，覆盖率 91%；实现协议库、SQLite 状态、FastAPI 服务、CLI Prover 与 19 个变更文件。
+- 验收决定：
+  - 接受 `/api/auth/verify` 显式带 `terminal_id`，见 D-014；DESIGN 已同步；
+  - 默认模块级 `app = create_app()` 会在 import 时创建 `data/zk_auth.db`，属本地开发副作用，T-004 设置数据卷路径时处理；
+  - FastAPI/Starlette 的 TestClient 依赖提示为警告，不阻塞 T-002；
+  - 参数错误（RFC 5114 初次硬编码错误）已记入 `MODEL_ERRORS.md` 的 E-003。
+- 人工复跑：2026-12-23 在 WSL 中执行 `pytest --cov=zk_auth --cov-report=term-missing`，结果 51 passed、总覆盖率 91%；2 个警告为非阻塞依赖提示。
+- 人工 CLI smoke：keygen 生成私钥文件（0600，仅客户端）；register 返回 HTTP 201；auth 返回 `success/authenticated: true`。
+- 证据：编码会话报告、commit 33f1db3、`src/zk_auth/`、`tests/`、人工 pytest/CLI 截图；建议截图归档到 `evidence/t002_human_verification.png`。
 
 ## T-003：脆弱模式与三类异常验证（待开始）
 

@@ -78,7 +78,7 @@
 |---|---|---|---|
 | 1 | 终端 | `POST /api/auth/start`：`terminal_id`、R 的十六进制编码 | 校验终端存在、R 合法、R 未被重复使用；创建 `session_id`；生成随机挑战 c；保存会话并返回 `session_id`、c、过期时间 |
 | 2 | 终端 | 本地计算 s = (r + c·x) mod q | 不发送私钥 |
-| 3 | 终端 | `POST /api/auth/verify`：`session_id`、s | 读取会话，检查终端绑定、未过期、未使用；验证 g^s = R·y^c (mod p)；成功后原子标记已使用 |
+| 3 | 终端 | `POST /api/auth/verify`：`terminal_id`、`session_id`、s | 读取会话，检查终端绑定、未过期、未使用；验证 g^s = R·y^c (mod p)；成功后原子标记已使用 |
 | 4 | 服务端 | 返回认证结果 | 失败返回统一错误，不泄露内部信息 |
 
 参数与规则：
@@ -107,7 +107,7 @@ REST 接口建议：
 
 - `POST /api/register`：注册终端公钥，参数 `terminal_id, public_key`；
 - `POST /api/auth/start`：认证开始，参数 `terminal_id, R`，返回 `session_id, c, expires_in`；
-- `POST /api/auth/verify`：认证验证，参数 `session_id, s`，返回认证结果；
+- `POST /api/auth/verify`：认证验证，参数 `terminal_id, session_id, s`，返回认证结果；服务端以会话中保存的 terminal_id 绑定为准，`terminal_id` 只作显式一致性校验（D-014）；
 - `GET /api/terminals`：终端列表；
 - `GET /api/sessions`：会话查询（不返回敏感密钥）；
 - `GET /api/health`：健康检查；

@@ -37,32 +37,38 @@
 - 控制文件：需求矩阵、决策记录、AI 台账、模型错误记录、方案选型、任务卡等；
 - M1 模型使用：DeepSeek、千问、Kimi 三个模型家族；ChatGPT/Codex 受安全限制，只作后续通用审查；
 - M2：千问和 Kimi 分别独立提交方案，均推荐交互式 Schnorr；否决 zk-SNARK；
-- M2 记录已提交：最新 commit `4ea400b`；
-- 设计文档已生成（**当前工作区尚未提交**）：
+- M2 记录已提交：commit `4ea400b`；
+- 设计文档已生成并提交：commit `dbedcb7`：
   - `docs/DESIGN.md`
   - `docs/ATTACK_MATRIX.md`
   - `docs/TEST_PLAN.md`
 - 编码任务卡 T-002–T-006 已写入 `docs/control/TASK_CARDS.md`；
-- 交接记录 H-002 已写入 `docs/control/HANDOFFS.md`。
+- 交接记录 H-002 已写入 `docs/control/HANDOFFS.md`；
+- T-002 已完成（编码会话）：分支 `feat/t002-core-auth`，commit `33f1db3`；51 个测试通过，覆盖率 91%；人工已于 2026-12-23 复跑 pytest 通过，2 个警告为非阻塞依赖提示；
+  - 已实现核心协议库、SQLite 状态、FastAPI 服务、CLI Prover 和测试；
+  - `/api/auth/verify` 显式包含 `terminal_id`，已接受并记录 D-014；
+  - RFC 5114 参数初次硬编码错误已记录 E-003；
+  - CLI smoke 已通过（register 201、auth success）；合并 `main` 尚待完成。
 
 尚未完成：
 
-- 提交最新设计文档与任务卡；
-- 应用代码、协议库、API、Web、Docker、测试和 CI；
-- 三类异常验证与修复前后实验数据；
-- 性能基准与报告材料；
-- 报告、视频、盲测演练、M4 至少 5 条真实错误案例；
+- T-002 的人工复跑验收、合并到 `main`；
+- T-003：脆弱模式与三类异常验证，生成 `evidence/attacks/` 数据；
+- T-004：Web 控制台、Docker/Compose、部署文档；
+- T-005：测试/CI、tag、CHANGELOG；
+- T-006：性能基准与报告数据；
+- 应用代码的产品化、报告、视频、盲测演练；
+- M4 仍需真实错误案例至少 5 条；
 - GitHub 远端（尚未建立）。
 
 ## 4. 下一步顺序
 
-1. 提交本次设计文档和任务卡；
-2. T-002：核心协议库、SQLite 状态、FastAPI 最小服务和 CLI Prover（修复模式）；
-3. T-003：脆弱模式与三类异常验证，生成 `evidence/attacks/` 数据；
-4. T-004：Web 控制台、Docker/Compose、README/安装文档；
-5. T-005：测试、覆盖率、CI、tag、CHANGELOG；
-6. T-006：性能基准、报告数据；
-7. 报告会话整理报告，准备视频、打印稿和答辩。
+1. 人工在 WSL 复跑 T-002 测试和 CLI 认证，确认后把 `feat/t002-core-auth` 合并到 `main`；
+2. T-003：脆弱模式与三类异常验证，生成 `evidence/attacks/` 数据；
+3. T-004：Web 控制台、Docker/Compose、README/安装文档；
+4. T-005：测试、覆盖率、CI、tag、CHANGELOG；
+5. T-006：性能基准、报告数据；
+6. 报告会话整理报告，准备视频、打印稿和答辩。
 
 ## 5. 会话分工
 
