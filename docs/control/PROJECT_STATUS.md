@@ -48,29 +48,35 @@
   - 已实现核心协议库、SQLite 状态、FastAPI 服务、CLI Prover 和测试；
   - `/api/auth/verify` 显式包含 `terminal_id`，已接受并记录 D-014；
   - RFC 5114 参数初次硬编码错误已记录 E-003。
-- T-003 已由编码会话完成：分支 `feat/t003-vulnerability-lab`，commit `e4affb3`；62 passed，覆盖率 93%；
+- T-003 已由编码会话完成并合并 main（merge commit `d04a8f8`）：commit `e4affb3`；62 passed，覆盖率 93%；
   - A-01 修复前 100%→修复后 0%；
   - A-02 恢复/冒充 100%→0%；
   - A-03 100%→0%；
   - 正常认证修复前后均 100%；
   - 证据位于 `evidence/attacks/`（raw/summary CSV/JSON，记录 commit e4affb3）；
   - 自检修正的重放定义补充已记录 E-004；
-  - 人工复跑通过（2026-12-23 13:27–13:28 新证据）；合并到 main 尚待完成。
+  - 人工复跑通过（2026-12-23 13:27–13:28 新证据）；已合并。
+- T-004 已由编码会话完成：分支 `feat/t004-product-demo`，实现 commit `dbceb72`；最新测试 77 passed（含 Docker 测试/smoke test）；Web 控制台截图已归档；README/INSTALL/USER_GUIDE/API 文档已落地；修复了 import 时创建默认 DB 的副作用；
+  - Docker 环境已修复：FlClash Allow LAN（端口 7890）+ Docker Desktop 代理到当前 WLAN IP:7890；
+  - 带 `.env`、端口=学号后四位 1764 的最终部署已验证：容器 healthy、端口 1764、浏览器页面正常；
+  - 已知环境修复（`.env`/数据卷路径）与测试仍在工作树待提交；
+  - 空态截图仍显示“加载中…”，需确认加载完成后是否正确显示“待测”；Web 性能/测试摘要留待 T-006；
+  - 人工 pytest/CLI 最终复验、提交和合并 T-004 待完成。
 
 尚未完成：
 
-- T-003 合并到 `main`；
-- T-004：Web 控制台、Docker/Compose、部署文档；
+尚未完成：
+
+- T-004 人工复验（pytest、浏览器、空态）与 Docker 环境修复/补测；
 - T-005：测试/CI、tag、CHANGELOG；
 - T-006：性能基准与报告数据；
-- 应用代码的产品化、报告、视频、盲测演练；
-- M4 仍需真实错误案例至少 1 条（当前 E-001–E-004，共 4 条）；
-- GitHub 远端（尚未建立）。
+- 报告、视频、打印稿、盲测演练、GitHub 远端；
+- M4 仍需真实错误案例至少 1 条（当前 E-001–E-004，共 4 条）。
 
 ## 4. 下一步顺序
 
-1. 人工在 WSL 复跑 T-003 测试和攻击脚本，确认后把 `feat/t003-vulnerability-lab` 合并到 `main`；
-2. T-004：Web 控制台、Docker/Compose、README/安装文档；
+1. 修复 Docker 代理环境（FlClash Allow LAN + Docker Desktop 改为当前 WLAN IP:7993），补测 T-004 的 Compose 部署与启动耗时；
+2. 人工在 WSL 复跑 T-004 pytest、浏览器和 CLI/注册认证，确认空态与页面后合并 `feat/t004-product-demo` 到 `main`；
 3. T-005：测试、覆盖率、CI、tag、CHANGELOG；
 4. T-006：性能基准、报告数据；
 5. 报告会话整理报告，准备视频、打印稿和答辩。

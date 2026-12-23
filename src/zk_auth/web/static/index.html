@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>zk-auth · 电力终端零知识身份认证演示控制台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="viz-root">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>zk-auth 演示控制台</h1>
+        <p class="subtitle">交互式 Schnorr 零知识身份认证 · RFC 5114 2048/256 · 教学原型</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="btn" type="button">刷新数据</button>
+        <button id="export-json" class="btn" type="button">导出 JSON</button>
+        <button id="export-html" class="btn" type="button">导出 HTML</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mode-banner" class="banner hidden" role="alert"></div>
+
+  <main class="layout">
+    <!-- 1. 正常认证流程时间线 -->
+    <section class="card" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">正常认证流程时间线</h2>
+      <p class="card-note">终端（Prover）持有私钥 x，只向服务端（Verifier）证明自己知道 x，全程不发送私钥。</p>
+      <ol class="timeline">
+        <li class="tl-step">
+          <span class="tl-dot" aria-hidden="true">1</span>
+          <div class="tl-body">
+            <h3>提交承诺 R</h3>
+            <p>终端本地随机生成 r，计算承诺 <code>R = g<sup>r</sup> mod p</code>，调用 <code>POST /api/auth/start</code> 提交 <code>terminal_id</code> 与 <code>R</code>。</p>
+          </div>
+        </li>
+        <li class="tl-step">
+          <span class="tl-dot" aria-hidden="true">2</span>
+          <div class="tl-body">
+            <h3>服务端签发挑战 c</h3>
+            <p>服务端校验终端与 R 后，用 CSPRNG 生成一次性挑战 <code>c</code>，返回 <code>session_id</code>、<code>c</code> 与 <code>expires_in</code>（默认 120 秒）。</p>
+          </div>
+        </li>
+        <li class="tl-step">
+          <span class="tl-dot" aria-hidden="true">3</span>
+          <div class="tl-body">
+            <h3>本地计算响应 s</h3>
+            <p>终端本地计算 <code>s = (r + c·x) mod q</code>，私钥 x 与随机数 r 只留在终端，不进入网络报文。</p>
+          </div>
+        </li>
+        <li class="tl-step">
+          <span class="tl-dot" aria-hidden="true">4</span>
+          <div class="tl-body">
+            <h3>验证成功</h3>
+            <p>调用 <code>POST /api/auth/verify</code> 提交 <code>s</code>，服务端核验 <code>g<sup>s</sup> ≡ R · y<sup>c</sup> (mod p)</code> 后返回认证成功，并原子标记会话已使用。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 2. 三类异常修复前后摘要卡片 -->
+    <section class="card" aria-labelledby="attacks-title">
+      <h2 id="attacks-title">三类异常：修复前后摘要</h2>
+      <p class="card-note">
+        数据来自 T-003 攻击实验的只读快照（commit
+        <code id="snapshot-commit" class="mono">—</code>，样本量 N=100，种子 20261223）。
+        每类修复前（脆弱模式）攻击可复现，修复后（修复模式）被拒绝。
+      </p>
+      <div id="attack-cards" class="attack-grid">
+        <div class="empty">加载中…</div>
+      </div>
+      <div id="snapshot-source" class="source-note"></div>
+    </section>
+
+    <!-- 3. 实时数据：终端与会话 -->
+    <section class="card" aria-labelledby="live-title">
+      <h2 id="live-title">终端注册 / 会话查询</h2>
+      <p class="card-note">实时读取服务端 SQLite 状态（不含任何私钥）。无数据时显示“待测”。</p>
+
+      <div class="live-grid">
+        <div>
+          <h3>已注册终端 <span id="terminal-count" class="count-chip">—</span></h3>
+          <div class="table-wrap">
+            <table id="terminals-table">
+              <thead>
+                <tr><th>terminal_id</th><th>public_key（截断）</th><th>registered_at</th></tr>
+              </thead>
+              <tbody id="terminals-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>认证会话 <span id="session-count" class="count-chip">—</span></h3>
+          <div class="table-wrap">
+            <table id="sessions-table">
+              <thead>
+                <tr><th>session_id（截断）</th><th>terminal_id</th><th>status</th><th>expires_at</th></tr>
+              </thead>
+              <tbody id="sessions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 交互报文示例与可重放字段 -->
+    <section class="card" aria-labelledby="messages-title">
+      <h2 id="messages-title">交互报文示例与可重放字段说明</h2>
+      <p class="card-note">逐字段解释哪些内容可公开、哪些是一次性的，用于现场机考“指出可被重放利用的字段”。</p>
+      <div id="message-examples" class="messages"></div>
+    </section>
+
+    <!-- 5. 已知限制 -->
+    <section class="card" aria-labelledby="limits-title">
+      <h2 id="limits-title">已知限制</h2>
+      <ul class="limits" id="limits-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>zk-auth v0.1.0 · 教学原型，不宣称达到生产级密码工程安全标准 · 默认修复模式，脆弱模式仅本地验证开启。</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

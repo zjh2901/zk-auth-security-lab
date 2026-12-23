@@ -1,0 +1,41 @@
+# zk-auth Docker Compose 单服务部署。
+# 用法：
+#   1) 复制 .env.example 为 .env，把 ZK_AUTH_PORT 设为学号后四位（如 8123）；
+#   2) docker compose up --build -d
+#   3) 访问 http://localhost:<ZK_AUTH_PORT>
+#
+# 实验脆弱开关（LAB_VULN_*）默认全部关闭（修复模式）；仅本地攻击验证时手动置 1，
+# 不能作为默认部署配置，也不通过 Web UI 开关。
+
+services:
+  zk-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zk-auth:0.1.0
+    container_name: zk-auth
+    environment:
+      ZK_AUTH_PORT: ${ZK_AUTH_PORT:-8000}
+      # 容器内 DB 路径固定为 /data/zk_auth.db（挂载到数据卷 zk-auth-data）。
+      # 不读取 .env 的 ZK_AUTH_DB_PATH，避免本地开发路径（data/zk_auth.db）
+      # 覆盖容器内路径；本地开发时才由 .env 的 ZK_AUTH_DB_PATH 生效。
+      ZK_AUTH_DB_PATH: /data/zk_auth.db
+      ZK_AUTH_SESSION_TTL: ${ZK_AUTH_SESSION_TTL:-120}
+      # 以下脆弱开关默认关闭（修复模式）；仅本地验证实验时手动置 1。
+      LAB_VULN_REPLAY: ${LAB_VULN_REPLAY:-0}
+      LAB_VULN_PREDICTABLE: ${LAB_VULN_PREDICTABLE:-0}
+      LAB_VULN_CLIENT_REUSE: ${LAB_VULN_CLIENT_REUSE:-0}
+    ports:
+      - "${ZK_AUTH_PORT:-8000}:${ZK_AUTH_PORT:-8000}"
+    volumes:
+      - zk-auth-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request; p=os.environ.get('ZK_AUTH_PORT','8000'); urllib.request.urlopen('http://127.0.0.1:'+p+'/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  zk-auth-data:

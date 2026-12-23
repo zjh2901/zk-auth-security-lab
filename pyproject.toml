@@ -26,6 +26,14 @@ zk-auth = "zk_auth.prover:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+zk_auth = [
+    "web/static/*.html",
+    "web/static/*.css",
+    "web/static/*.js",
+    "web/static/data/*.json",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

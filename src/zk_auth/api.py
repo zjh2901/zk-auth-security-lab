@@ -15,9 +15,10 @@ from __future__ import annotations
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-from . import config, errors, params, schemas, storage, vuln
+from . import config, errors, params, report, schemas, storage, vuln
 
 TITLE = "zk-auth (Schnorr identity authentication, RFC 5114 2048/256)"
 
@@ -131,7 +132,45 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     def list_sessions() -> dict:
         return {"sessions": store.list_sessions()}
 
+    # ---------------------------------------------------------------------
+    # Web 控制台（T-004）：只读报告 + 静态资源；不提供任何实验开关。
+    # ---------------------------------------------------------------------
+
+    @app.get("/api/report")
+    def api_report() -> dict:
+        return report.build_report(store, settings)
+
+    if report.STATIC_DIR.is_dir():
+        app.mount("/static", StaticFiles(directory=str(report.STATIC_DIR)), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(str(report.INDEX_PATH))
+
     return app
 
 
-app = create_app()
+# ---------------------------------------------------------------------------
+# 惰性应用入口（T-004 修复）
+#
+# 之前模块级 ``app = create_app()`` 会在 ``import zk_auth.api`` 时立即创建
+# SQLite 数据库文件（默认 ``data/zk_auth.db``），从而在仓库目录留下副作用。
+# 现在改为 PEP 562 模块级 ``__getattr__``：只有当 uvicorn 等服务真正访问
+# ``zk_auth.api:app`` 时才构建应用，数据库路径仍由配置（``ZK_AUTH_DB_PATH``）
+# 决定。测试请直接使用 ``create_app(settings)`` 工厂函数。
+# ---------------------------------------------------------------------------
+
+_app_instance: FastAPI | None = None
+
+
+def _get_app() -> FastAPI:
+    global _app_instance
+    if _app_instance is None:
+        _app_instance = create_app()
+    return _app_instance
+
+
+def __getattr__(name: str):
+    if name == "app":
+        return _get_app()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

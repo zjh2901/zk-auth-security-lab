@@ -1,0 +1,45 @@
+# 保持 Docker 构建上下文干净：排除仓库外证据、密钥、数据库、依赖缓存等。
+.git
+.gitignore
+.dockerignore
+.env
+.env.*
+!.env.example
+
+# 运行数据与密钥（不入镜像）
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.log
+
+# Python 构建/测试产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+
+# 测试与文档（镜像只需 src + requirements）
+tests/
+docs/
+scripts/
+evidence/
+report/
+submission/
+video/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
