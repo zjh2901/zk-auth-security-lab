@@ -44,31 +44,36 @@
   - `docs/TEST_PLAN.md`
 - 编码任务卡 T-002–T-006 已写入 `docs/control/TASK_CARDS.md`；
 - 交接记录 H-002 已写入 `docs/control/HANDOFFS.md`；
-- T-002 已完成（编码会话）：分支 `feat/t002-core-auth`，commit `33f1db3`；51 个测试通过，覆盖率 91%；人工已于 2026-12-23 复跑 pytest 通过，2 个警告为非阻塞依赖提示；
+- T-002 已完成并合并 main（merge commit `c719148`）：51 个测试通过，覆盖率 91%；人工复跑 pytest 与 CLI smoke 通过；2 个警告为非阻塞依赖提示；
   - 已实现核心协议库、SQLite 状态、FastAPI 服务、CLI Prover 和测试；
   - `/api/auth/verify` 显式包含 `terminal_id`，已接受并记录 D-014；
-  - RFC 5114 参数初次硬编码错误已记录 E-003；
-  - CLI smoke 已通过（register 201、auth success）；合并 `main` 尚待完成。
+  - RFC 5114 参数初次硬编码错误已记录 E-003。
+- T-003 已由编码会话完成：分支 `feat/t003-vulnerability-lab`，commit `e4affb3`；62 passed，覆盖率 93%；
+  - A-01 修复前 100%→修复后 0%；
+  - A-02 恢复/冒充 100%→0%；
+  - A-03 100%→0%；
+  - 正常认证修复前后均 100%；
+  - 证据位于 `evidence/attacks/`（raw/summary CSV/JSON，记录 commit e4affb3）；
+  - 自检修正的重放定义补充已记录 E-004；
+  - 人工复跑通过（2026-12-23 13:27–13:28 新证据）；合并到 main 尚待完成。
 
 尚未完成：
 
-- T-002 的人工复跑验收、合并到 `main`；
-- T-003：脆弱模式与三类异常验证，生成 `evidence/attacks/` 数据；
+- T-003 合并到 `main`；
 - T-004：Web 控制台、Docker/Compose、部署文档；
 - T-005：测试/CI、tag、CHANGELOG；
 - T-006：性能基准与报告数据；
 - 应用代码的产品化、报告、视频、盲测演练；
-- M4 仍需真实错误案例至少 5 条；
+- M4 仍需真实错误案例至少 1 条（当前 E-001–E-004，共 4 条）；
 - GitHub 远端（尚未建立）。
 
 ## 4. 下一步顺序
 
-1. 人工在 WSL 复跑 T-002 测试和 CLI 认证，确认后把 `feat/t002-core-auth` 合并到 `main`；
-2. T-003：脆弱模式与三类异常验证，生成 `evidence/attacks/` 数据；
-3. T-004：Web 控制台、Docker/Compose、README/安装文档；
-4. T-005：测试、覆盖率、CI、tag、CHANGELOG；
-5. T-006：性能基准、报告数据；
-6. 报告会话整理报告，准备视频、打印稿和答辩。
+1. 人工在 WSL 复跑 T-003 测试和攻击脚本，确认后把 `feat/t003-vulnerability-lab` 合并到 `main`；
+2. T-004：Web 控制台、Docker/Compose、README/安装文档；
+3. T-005：测试、覆盖率、CI、tag、CHANGELOG；
+4. T-006：性能基准、报告数据；
+5. 报告会话整理报告，准备视频、打印稿和答辩。
 
 ## 5. 会话分工
 

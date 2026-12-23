@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS terminals (
 CREATE TABLE IF NOT EXISTS sessions (
     session_id  TEXT PRIMARY KEY,
     terminal_id TEXT NOT NULL,
-    commitment  TEXT NOT NULL UNIQUE,
+    {commitment_col},
     challenge   TEXT NOT NULL,
     response    TEXT,
     status      TEXT NOT NULL CHECK (status IN ('pending', 'used')),
@@ -49,10 +49,22 @@ VerifyFn = Callable[[int, int, int, int], bool]
 
 
 class Storage:
-    """基于 SQLite 的持久化存储。每个操作使用独立连接以适配多线程服务。"""
+    """基于 SQLite 的持久化存储。每个操作使用独立连接以适配多线程服务。
 
-    def __init__(self, db_path: str) -> None:
+    ``allow_duplicate_commitment`` 与 ``allow_session_reuse`` 仅用于脆弱实验
+    模式（A-01/A-02），默认关闭；它们分别去掉承诺唯一约束与一次性消费检查。
+    """
+
+    def __init__(
+        self,
+        db_path: str,
+        *,
+        allow_duplicate_commitment: bool = False,
+        allow_session_reuse: bool = False,
+    ) -> None:
         self.db_path = db_path
+        self.allow_duplicate_commitment = allow_duplicate_commitment
+        self.allow_session_reuse = allow_session_reuse
         if db_path != ":memory:":
             directory = os.path.dirname(os.path.abspath(db_path))
             os.makedirs(directory, exist_ok=True)
@@ -68,10 +80,15 @@ class Storage:
         return conn
 
     def _initialize(self) -> None:
+        commitment_col = (
+            "commitment  TEXT NOT NULL"
+            if self.allow_duplicate_commitment
+            else "commitment  TEXT NOT NULL UNIQUE"
+        )
         conn = self._connect()
         try:
             conn.execute("PRAGMA journal_mode = WAL")
-            conn.executescript(_SCHEMA)
+            conn.executescript(_SCHEMA.format(commitment_col=commitment_col))
         finally:
             conn.close()
 
@@ -150,11 +167,12 @@ class Storage:
             if terminal is None:
                 raise AppError("UNKNOWN_TERMINAL", f"unknown terminal: {terminal_id}")
 
-            existing = conn.execute(
-                "SELECT session_id FROM sessions WHERE commitment = ?", (commitment_hex,)
-            ).fetchone()
-            if existing is not None:
-                raise AppError("DUPLICATE_COMMITMENT", "commitment R has already been used")
+            if not self.allow_duplicate_commitment:
+                existing = conn.execute(
+                    "SELECT session_id FROM sessions WHERE commitment = ?", (commitment_hex,)
+                ).fetchone()
+                if existing is not None:
+                    raise AppError("DUPLICATE_COMMITMENT", "commitment R has already been used")
 
             session_id = self._new_session_id()
             now = time.time()
@@ -218,7 +236,7 @@ class Storage:
                 raise AppError("UNKNOWN_SESSION", "unknown session id")
             if row["terminal_id"] != terminal_id:
                 raise AppError("TERMINAL_MISMATCH", "terminal does not own this session")
-            if row["status"] == "used":
+            if not self.allow_session_reuse and row["status"] == "used":
                 raise AppError("SESSION_USED", "session has already been used")
             if time.time() > row["expires_at"]:
                 raise AppError("SESSION_EXPIRED", "session has expired")
@@ -231,13 +249,21 @@ class Storage:
                 raise AppError("INVALID_PROOF", "invalid proof")
 
             used_at = time.time()
-            cur = conn.execute(
-                "UPDATE sessions SET status = 'used', response = ?, used_at = ? "
-                "WHERE session_id = ? AND status = 'pending'",
-                (response_hex, used_at, session_id),
-            )
-            if cur.rowcount != 1:
-                raise AppError("SESSION_USED", "session has already been used")
+            if self.allow_session_reuse:
+                # 脆弱模式：缺少一次性消费，允许同一会话被重复消费。
+                conn.execute(
+                    "UPDATE sessions SET status = 'used', response = ?, used_at = ? "
+                    "WHERE session_id = ?",
+                    (response_hex, used_at, session_id),
+                )
+            else:
+                cur = conn.execute(
+                    "UPDATE sessions SET status = 'used', response = ?, used_at = ? "
+                    "WHERE session_id = ? AND status = 'pending'",
+                    (response_hex, used_at, session_id),
+                )
+                if cur.rowcount != 1:
+                    raise AppError("SESSION_USED", "session has already been used")
             conn.execute("COMMIT")
         except AppError:
             conn.execute("ROLLBACK")
